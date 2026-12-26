@@ -95,6 +95,37 @@ class TaskService
         return $task;
     }
 
+    /**
+     * Delegasikan tugas ke anggota lain: mengganti assignee, mencatat siapa yang melimpahkan + pesannya, memberi tahu penerima
+     * (dan penerima lama). Penerima harus anggota proyek yang boleh mengerjakan (bukan viewer).
+     */
+    public function delegate(Task $task, int $toUserId, ?string $note, User $by): Task
+    {
+        $p = $task->project;
+        $member = $p->members()->where('user_id', $toUserId)->first();
+        if (! $member || $member->role === 'viewer') {
+            throw ValidationException::withMessages(['assignee_id' => 'Penerima harus anggota proyek yang bisa mengerjakan tugas (bukan viewer).']);
+        }
+        if ($task->assignee_id === $toUserId) {
+            throw ValidationException::withMessages(['assignee_id' => 'Tugas ini sudah dipegang orang tersebut.']);
+        }
+        $to = User::findOrFail($toUserId);
+        $from = $task->assignee;
+        $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 300) : null;
+
+        $task->forceFill(['assignee_id' => $to->id, 'delegated_by_id' => $by->id, 'delegated_at' => now(), 'delegation_note' => $note])->save();
+        ActivityService::log($p->id, $task, $by->id, 'delegated', ($from ? $from->name.' → ' : 'ke ').$to->name.($note ? ': '.$note : ''));
+
+        $body = $task->title.($note ? "\nPesan: ".$note : '');
+        $this->notes->send([$to], 'assigned', $by->name.' mendelegasikan '.$task->key().' kepada Anda', $body, route('tasks.show', $task), $by);
+        if ($from && $from->id !== $by->id) {
+            $this->notes->send([$from], 'assigned', $task->key().' dialihkan ke '.$to->name, $task->title, route('tasks.show', $task), $by);
+        }
+        $this->snapshots->refreshLater($p);
+
+        return $task;
+    }
+
     /** Perbarui kolom selain pindah kolom. Mengembalikan daftar kolom yang berubah. @return string[] */
     public function update(Task $task, array $d, User $by): array
     {
@@ -105,7 +136,10 @@ class TaskService
         $oldAssignee = $task->assignee_id;
 
         $task->fill($d);
-        $changed = array_keys($task->getDirty());
+        if ($task->isDirty('assignee_id')) {
+            $task->forceFill(['delegated_by_id' => null, 'delegated_at' => null, 'delegation_note' => null]);   // penugasan biasa menghapus jejak delegasi lama
+        }
+        $changed = array_values(array_diff(array_keys($task->getDirty()), ['delegated_by_id', 'delegated_at', 'delegation_note']));
         if (array_key_exists('blocked', $d) && ! $d['blocked']) {
             $task->blocked_reason = null;
         }

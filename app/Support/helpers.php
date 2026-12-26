@@ -24,7 +24,10 @@ if (! function_exists('num')) {
             return '-';
         }
 
-        return rtrim(rtrim(number_format((float) $n, $dec, ',', '.'), '0'), ',') ?: '0';
+        $s = number_format((float) $n, $dec, ',', '.');
+
+        // Pangkas nol di belakang koma saja; angka bulat ("50", "100") tidak boleh ikut terpangkas.
+        return str_contains($s, ',') ? rtrim(rtrim($s, '0'), ',') : $s;
     }
 }
 

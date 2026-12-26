@@ -83,7 +83,7 @@ class TaskController extends Controller
         $project->load('members.user');
         $map = $this->progress->forProject($project);
         $data = [
-            'task' => $task, 'project' => $project, 'users' => $project->members->pluck('user')->sortBy('name')->values(), 'columns' => $project->columns()->get(), 'labels' => $project->labels()->get(),
+            'task' => $task, 'project' => $project, 'users' => $project->members->pluck('user')->sortBy('name')->values(), 'delegates' => $project->members->where('role', '!=', 'viewer')->pluck('user')->sortBy('name')->values(), 'columns' => $project->columns()->get(), 'labels' => $project->labels()->get(),
             'epics' => $project->tasks()->where('type', 'epic')->where('id', '!=', $task->id)->get(['id', 'title', 'number']), 'sprints' => $project->sprints()->whereIn('status', ['planned', 'active'])->get(), 'fields' => $project->customFields()->get(),
             'values' => $task->fieldValues->pluck('value', 'custom_field_id'), 'progress' => $map->progress($task), 'canEdit' => Access::canEdit(me(), $project), 'canManage' => Access::canManage(me(), $project),
             'minutes' => $task->timeLogs->sum('minutes'), 'epicSum' => $task->type === 'epic' ? $map->epic($task) : null,
@@ -111,6 +111,19 @@ class TaskController extends Controller
         }
 
         return $this->done($request, 'Tersimpan.', $this->snapshot($task->fresh('project', 'column')));
+    }
+
+    public function delegate(Request $request, Task $task)
+    {
+        $this->authEdit($task->project);
+        $d = $request->validate(['assignee_id' => ['required', 'integer'], 'note' => ['nullable', 'string', 'max:300']]);
+        try {
+            $this->tasks->delegate($task, (int) $d['assignee_id'], $d['note'] ?? null, $this->user());
+        } catch (ValidationException $e) {
+            return $this->fail($request, collect($e->errors())->flatten()->first());
+        }
+
+        return $this->done($request, 'Tugas didelegasikan.', $this->snapshot($task->fresh('project', 'column')));
     }
 
     public function move(Request $request, Task $task)

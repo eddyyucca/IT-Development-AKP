@@ -16,7 +16,7 @@ class ActivityService
     public static function label(string $action): string
     {
         return [
-            'created' => 'membuat tugas', 'moved' => 'memindahkan', 'updated' => 'mengubah', 'commented' => 'berkomentar', 'assigned' => 'menugaskan',
+            'created' => 'membuat tugas', 'moved' => 'memindahkan', 'updated' => 'mengubah', 'commented' => 'berkomentar', 'assigned' => 'menugaskan', 'delegated' => 'mendelegasikan',
             'blocked' => 'menandai blocked', 'unblocked' => 'membuka blokir', 'deleted' => 'menghapus', 'time' => 'mencatat waktu', 'attached' => 'melampirkan berkas',
             'sprint' => 'mengatur sprint', 'automation' => 'otomasi', 'project' => 'mengatur proyek', 'checklist' => 'mengubah checklist',
         ][$action] ?? $action;

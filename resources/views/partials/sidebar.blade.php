@@ -4,6 +4,7 @@
         ['Beranda', 'bi bi-house-door', route('dashboard.index'), request()->routeIs('dashboard.*'), null],
         ['Proyek', 'bi bi-kanban', route('projects.index'), request()->routeIs('projects.index', 'projects.create'), null],
         ['Laporan', 'bi bi-file-earmark-bar-graph', route('reports.index'), request()->routeIs('reports.*'), null],
+        ['Dokumentasi', 'bi bi-journal-code', route('docs'), request()->routeIs('docs'), null],
         ['Notifikasi', 'bi bi-bell', route('notifications.index'), request()->routeIs('notifications.*'), $unread ?: null],
     ];
     $nav = $project ?? null;

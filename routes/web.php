@@ -48,6 +48,7 @@ Route::middleware('devflow.user')->group(function () {
     Route::post('proyek/{project}/tugas/cepat', [TaskController::class, 'quick'])->name('tasks.quick');
     Route::get('tugas/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::put('tugas/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::post('tugas/{task}/delegasi', [TaskController::class, 'delegate'])->name('tasks.delegate');
     Route::post('tugas/{task}/pindah', [TaskController::class, 'move'])->name('tasks.move');
     Route::delete('tugas/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
     Route::post('tugas/{id}/pulihkan', [TaskController::class, 'restore'])->whereNumber('id')->name('tasks.restore');
@@ -91,6 +92,7 @@ Route::middleware('devflow.user')->group(function () {
     Route::delete('filter/{filter}', [WorkflowController::class, 'deleteFilter'])->name('filters.destroy');
 
     // Laporan
+    Route::get('dokumentasi', [\App\Http\Controllers\DocsController::class, 'index'])->name('docs');
     Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('laporan/{report}.{format}', [ReportController::class, 'download'])->whereIn('format', ['xlsx', 'pdf'])->name('reports.download');
 

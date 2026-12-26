@@ -13,7 +13,12 @@ Modul AKPSatu (Laravel 12, login lewat Portal/SSO, tampilan sama dengan HRIS: to
 - **Kolaborasi**: komentar + @mention, lampiran, checklist, subtask, log waktu, riwayat status per tugas, notifikasi (langsung/harian/mati; email lewat AKP Mail).
 - **Dashboard**: Beranda "Pekerjaan saya" + ringkasan lintas proyek; ikhtisar per proyek (burndown, tren, cumulative flow, waktu per kolom, cycle/lead time, beban kerja, mandek/terlambat).
 - **Laporan (PDF & Excel)**: Portofolio, Proyek, Sprint, Produktivitas, Terlambat & Blocked, Timesheet, Bug.
+- **Delegasi**: limpahkan tugas ke anggota lain dengan pesan; penerima dan pemegang lama diberi tahu; terlacak di Beranda.
 - **Pintasan**: `Ctrl/⌘+K` cari, `N` tugas baru, `/` cari di halaman, `?` bantuan.
+
+## Dokumentasi untuk developer
+
+Di aplikasi: menu **Dokumentasi** (`/dokumentasi`): panduan cepat, port & link, daftar endpoint beserta parameter dan hasil, dan teknologi. Versi Markdown: [docs/API.md](docs/API.md) (dibuat dengan `php artisan devflow:docs`; tes gagal bila tertinggal dari route).
 
 ## Hak akses
 
@@ -32,7 +37,7 @@ Peran di proyek (terpisah dari level Portal): `owner`/`lead` kelola pengaturan, 
 composer install
 cp .env.example .env && php artisan key:generate
 touch database/database.sqlite && php artisan migrate
-php artisan devflow:demo              # opsional: proyek contoh lengkap dengan sprint, epic, riwayat
+php artisan devflow:demo              # opsional: 6 proyek contoh (Scrum, Bug triage, Release berbasis jam, Kanban, arsip) dengan sprint, velocity, bug, waktu, komentar, delegasi, riwayat
 php artisan serve --port=8024
 ```
 

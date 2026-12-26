@@ -16,7 +16,7 @@ class Task extends Model
 
     protected $casts = [
         'start_date' => 'date:Y-m-d', 'due_date' => 'date:Y-m-d', 'blocked' => 'bool',
-        'column_entered_at' => 'datetime', 'started_at' => 'datetime', 'completed_at' => 'datetime',
+        'column_entered_at' => 'datetime', 'delegated_at' => 'datetime', 'started_at' => 'datetime', 'completed_at' => 'datetime',
         'story_points' => 'float', 'estimate_hours' => 'float',
     ];
 
@@ -53,6 +53,11 @@ class Task extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    public function delegator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delegated_by_id');
     }
 
     public function reporter(): BelongsTo

@@ -53,7 +53,7 @@
                 plugins: { legend: { display: cfg.legend !== false && (round || cfg.datasets.length > 1), position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } } },
             };
             if (!round) {
-                const num = { beginAtZero: true, stacked: !!cfg.stacked, ticks: { precision: cfg.integer ? 0 : undefined }, grid: { color: '#eef1f6' } };
+                const num = { beginAtZero: true, max: cfg.max, stacked: !!cfg.stacked, ticks: { precision: cfg.integer ? 0 : undefined }, grid: { color: '#eef1f6' } };
                 const cat = { stacked: !!cfg.stacked, grid: { display: false } };
                 opts.scales = cfg.horizontal ? { x: num, y: cat } : { x: cat, y: num };
                 opts.interaction = { mode: 'index', intersect: false };

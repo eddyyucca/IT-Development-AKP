@@ -21,10 +21,27 @@
             @if ($canEdit)
                 <div class="ms-auto dropdown"><button class="btn btn-light btn-sm" data-bs-toggle="dropdown" aria-label="Aksi"><i class="bi bi-three-dots"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button type="button" class="dropdown-item" data-bs-toggle="collapse" data-bs-target="#tp-delegate-{{ $task->id }}"><i class="bi bi-arrow-left-right me-2"></i>Delegasikan…</button></li>
                         <li><form method="POST" action="{{ route('tasks.destroy', $task) }}" data-ajax data-after="deleted" data-confirm="Hapus {{ $code }}? Anda bisa membatalkannya sesaat setelah dihapus." data-confirm-ok="Ya, hapus">@csrf @method('DELETE')<button class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Hapus tugas</button></form></li>
                     </ul></div>
             @endif
         </div>
+        @if ($task->delegated_by_id && $task->delegated_at && $task->assignee_id)
+            <div class="small mt-2 px-2 py-1 rounded" style="background:#eff6ff;color:#1e40af"><i class="bi bi-arrow-left-right me-1"></i>Didelegasikan oleh <b>{{ $task->delegator?->name ?? 'pengguna terhapus' }}</b> kepada <b>{{ $task->assignee?->name }}</b> · {{ rel($task->delegated_at) }}@if ($task->delegation_note) <span class="d-block text-muted fst-italic">“{{ $task->delegation_note }}”</span>@endif</div>
+        @endif
+        @if ($canEdit)
+            <div class="collapse mt-2" id="tp-delegate-{{ $task->id }}">
+                <form method="POST" action="{{ route('tasks.delegate', $task) }}" data-ajax data-after="refresh" class="border rounded p-2 bg-light">@csrf
+                    <div class="small fw-semibold mb-1">Delegasikan ke</div>
+                    <select name="assignee_id" class="form-select form-select-sm mb-2" required aria-label="Penerima">
+                        <option value="">Pilih anggota…</option>
+                        @foreach ($delegates as $u)@if ($u->id !== $task->assignee_id)<option value="{{ $u->id }}">{{ $u->name }}</option>@endif @endforeach
+                    </select>
+                    <input name="note" class="form-control form-control-sm mb-2" maxlength="300" placeholder="Pesan singkat (opsional): apa yang perlu dikerjakan / konteksnya">
+                    <button class="btn btn-primary btn-sm btn-primary-rounded"><i class="bi bi-send me-1"></i>Delegasikan</button>
+                </form>
+            </div>
+        @endif
         <div class="mt-3">
             <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Progres{{ $task->children->isNotEmpty() ? ' (dari subtask)' : ($task->checklist->isNotEmpty() ? ' (kolom + checklist)' : ' (dari kolom)') }}</span><b data-progress-text>{{ num($epicSum['percent'] ?? $progress, 0) }}%</b></div>
             <div class="progress progress-modern" style="height:8px"><div class="progress-bar" data-progress-bar style="width:{{ $epicSum['percent'] ?? $progress }}%"></div></div>

@@ -30,7 +30,8 @@ class DevflowDemo extends Command
             return self::FAILURE;
         }
         if (Project::where('key', 'PORT')->exists()) {
-            $this->warn('Data contoh sudah ada.');
+            $this->warn('Proyek PORT sudah ada; melengkapi proyek contoh lainnya.');
+            \App\Support\DemoData::run($this);
 
             return self::SUCCESS;
         }
@@ -117,7 +118,8 @@ class DevflowDemo extends Command
                 'sprint_remaining' => $i <= 8 ? round(max(0, 44 - (8 - $i) * 3.2), 1) : null, 'sprint_id' => $i <= 8 ? $sprint1->id : null, 'per_column' => $perCol]);
         }
         $snapshots->take($p);
-        $this->info('Data contoh siap: proyek "Portal Pelanggan" (PORT). Masuk lewat /dev-login?role=admin');
+        \App\Support\DemoData::run($this);
+        $this->info('Data contoh siap: 6 proyek (PORT, MOB, BUG, REL, OPS, ARC) lengkap dengan sprint, bug, waktu, komentar, dan riwayat. Masuk lewat /dev-login?role=admin');
 
         return self::SUCCESS;
     }
