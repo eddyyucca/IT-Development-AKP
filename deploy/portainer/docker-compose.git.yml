@@ -1,0 +1,94 @@
+# Stack Portainer "DevFlow" untuk metode "Repository" (Git). TANPA rahasia: nilai ${...} diisi di Portainer > Environment variables.
+# Buat isiannya dengan:  powershell -ExecutionPolicy Bypass -File deploy\portainer\buat-isian-devflow.ps1   (atau: sh deploy/portainer/buat-isian-devflow.sh)
+# Yang WAJIB diisi: DB_PASSWORD, APP_KEY, PORTAL_SSO_SECRET. MAILSVC_TOKEN dianjurkan (tanpa itu email notifikasi tidak terkirim; aplikasi tetap jalan).
+# Cloudflare Tunnel: devflow.lameruru.web.id -> http://localhost:8120
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DEVFLOW_DB_PORT:-5450}:5432"      # untuk DBeaver lewat SSH tunnel (hanya localhost server)
+    environment:
+      POSTGRES_DB: akp_devflow
+      POSTGRES_USER: akp_devflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U akp_devflow -d akp_devflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  devflow:
+    image: ghcr.io/eddyyucca/akp-devflow:${DEVFLOW_TAG:-latest}
+    pull_policy: always                 # selalu tarik image terbaru dari ghcr (Re-pull image di Portainer CE tidak tersedia)
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${DEVFLOW_WEB_PORT:-8120}:80"
+    environment: &app-env
+      APP_NAME: "DevFlow"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${DEVFLOW_URL:-https://devflow.lameruru.web.id}
+      APP_TIMEZONE: Asia/Makassar
+      APP_LOCALE: id
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: warning
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: akp_devflow
+      DB_USERNAME: akp_devflow
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: database
+      SESSION_COOKIE: ${SESSION_COOKIE:-akp_devflow_session}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: database
+      FILESYSTEM_DISK: local
+      # Login lewat Portal (SSO).
+      PORTAL_URL: ${PORTAL_URL:-https://portal.lameruru.web.id}
+      PORTAL_APP_CODE: ${PORTAL_APP_CODE:-devflow}          # harus sama dengan KODE modul di Portal
+      PORTAL_SSO_SECRET: ${PORTAL_SSO_SECRET}
+      DEVFLOW_LOCAL_LOGIN: "false"
+      # Email notifikasi lewat layanan AKP Mail: https://mail.lameruru.web.id
+      MAIL_MAILER: ${MAIL_MAILER:-akpmail}
+      MAILSVC_URL: ${MAILSVC_URL:-https://mail.lameruru.web.id}
+      MAILSVC_TOKEN: ${MAILSVC_TOKEN:-}                      # token aplikasi dari dashboard AKP Mail > Aplikasi
+      MAIL_FROM_NAME: "DevFlow"
+      AUTO_MIGRATE: "true"                                   # hanya kontainer web yang memigrasi (lihat docker/entrypoint.sh)
+    volumes:
+      - devflow_storage:/var/www/html/storage     # lampiran tugas: wajib di-backup
+
+  # Penjadwal: snapshot progres harian (grafik burndown/tren), otomasi "melewati due date", dan ringkasan email harian.
+  scheduler:
+    image: ghcr.io/eddyyucca/akp-devflow:${DEVFLOW_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      devflow:
+        condition: service_started
+    environment: *app-env
+    volumes:
+      - devflow_storage:/var/www/html/storage
+
+# Subnet tetap: server yang punya banyak stack bisa kehabisan alamat otomatis Docker
+# ("all predefined address pools have been fully subnetted"). Bila bentrok dengan jaringan lain, ubah DEVFLOW_SUBNET di isian.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DEVFLOW_SUBNET:-10.115.0.0/24}
+
+volumes:
+  pgdata:
+    name: akp_devflow_pgdata
+  devflow_storage:
+    name: akp_devflow_storage
