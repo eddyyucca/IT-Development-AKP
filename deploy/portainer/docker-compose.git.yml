@@ -1,13 +1,13 @@
 # Stack Portainer "DevFlow" untuk metode "Repository" (Git). TANPA rahasia: nilai ${...} diisi di Portainer > Environment variables.
 # Buat isiannya dengan:  powershell -ExecutionPolicy Bypass -File deploy\portainer\buat-isian-devflow.ps1   (atau: sh deploy/portainer/buat-isian-devflow.sh)
 # Yang WAJIB diisi: DB_PASSWORD, APP_KEY, PORTAL_SSO_SECRET. MAILSVC_TOKEN dianjurkan (tanpa itu email notifikasi tidak terkirim; aplikasi tetap jalan).
-# Cloudflare Tunnel: devflow.lameruru.web.id -> http://localhost:8121
+# Cloudflare Tunnel: devflow.lameruru.web.id -> http://localhost:8126
 services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${DEVFLOW_DB_PORT:-5455}:5432"      # untuk DBeaver lewat SSH tunnel (hanya localhost server)
+      - "127.0.0.1:${DEVFLOW_DB_PORT:-5456}:5432"      # untuk DBeaver lewat SSH tunnel (hanya localhost server)
     environment:
       POSTGRES_DB: akp_devflow
       POSTGRES_USER: akp_devflow
@@ -28,7 +28,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${DEVFLOW_WEB_PORT:-8121}:80"
+      - "${DEVFLOW_WEB_PORT:-8126}:80"
     environment: &app-env
       APP_NAME: "DevFlow"
       APP_ENV: production
