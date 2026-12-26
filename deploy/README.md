@@ -1,6 +1,6 @@
 # Deploy DevFlow (Portainer, metode Repository)
 
-Alamat: https://devflow.lameruru.web.id  |  login: lewat Portal (SSO)  |  port web 8120, database 5450 (hanya localhost server)
+Alamat: https://devflow.lameruru.web.id  |  login: lewat Portal (SSO)  |  port web 8121, database 5455 (hanya localhost server)
 
 Push ke `main` → GitHub Actions menjalankan tes, membangun image `ghcr.io/eddyyucca/akp-devflow:latest` → (bila `AUTO_DEPLOY=true`) runner di server memanggil webhook Portainer.
 
@@ -15,7 +15,7 @@ Push ke `main` → GitHub Actions menjalankan tes, membangun image `ghcr.io/eddy
 2. **Portal** → Admin → Modul → tambah modul: kode `devflow`, nama DevFlow, URL `https://devflow.lameruru.web.id`. Salin rahasia SSO dari Integrasi, lalu Atur → **Deteksi level** (`admin`, `manager`, `member`, `viewer`) dan beri akses pengguna.
 3. **Isian** (laptop): `powershell -ExecutionPolicy Bypass -File deploy\portainer\buat-isian-devflow.ps1` (Windows) atau `sh deploy/portainer/buat-isian-devflow.sh` (macOS/Linux) → membuat `DB_PASSWORD`, `APP_KEY`, meminta rahasia SSO dan token AKP Mail; hasil masuk clipboard/berkas di folder pengguna (hapus setelah dipakai).
 4. **Portainer** → Stacks → Add stack → nama `devflow` → **Repository** → URL repo GitHub, branch `main`, Compose path `deploy/portainer/docker-compose.git.yml` → Environment variables → Advanced mode → tempel isian → Deploy.
-5. **Cloudflare Tunnel**: `devflow.lameruru.web.id` → `http://localhost:8120`.
+5. **Cloudflare Tunnel**: `devflow.lameruru.web.id` → `http://localhost:8121`.
 6. **Email**: buat token di dashboard AKP Mail > Aplikasi, isi `MAILSVC_TOKEN`. Tanpa token, notifikasi tetap muncul di aplikasi, hanya email yang tidak terkirim.
 7. Uji: `https://devflow.lameruru.web.id/up`, lalu login lewat Portal.
 
