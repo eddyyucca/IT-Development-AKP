@@ -19,3 +19,5 @@
 /database/*.sqlite
 !.gitkeep
 /storage/framework/testing
+/bootstrap/cache/*
+!/bootstrap/cache/.gitkeep
